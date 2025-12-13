@@ -89,3 +89,128 @@ void draw() {
     mvprintw(HEIGHT + 3, 2, "Tekan [A] | Keluar [Q]");
     refresh();
 }
+// Hafiz
+void input() {
+    int ch = getch();
+
+    if (ch == 'a' || ch == 'A') {
+        if (canHit) {
+            for (int i = 0; i < activeNotes; i++) {
+                if (notes[i].delay == 0 &&
+                    abs(notes[i].y - HIT_ZONE) <= 1) {
+
+                    score += 10;
+                    if (score > 100) score = 100;
+
+                    notes[i].y = 1;
+                    notes[i].x = randomX();
+                    notes[i].delay = 15;
+
+                    canHit = false;
+                    break;
+                }
+            }
+        }
+    } else {
+        canHit = true;
+    }
+
+    if (ch == 'q' || ch == 'Q') {
+        gameOver = true;
+    }
+}
+
+
+void logic() {
+
+    
+    if (score == 30 && activeNotes == 1) {
+        notes[1] = { randomX(), 1, 12 };
+        activeNotes = 2;
+        gameSpeed = 180;
+    }
+    if (score == 50 && activeNotes == 2) {
+        notes[2] = { randomX(), 1, 20 };
+        activeNotes = 3;
+        gameSpeed = 160;
+    }
+    if (score == 70 && activeNotes == 3) {
+        notes[3] = { randomX(), 1, 26 };
+        activeNotes = 4;
+        gameSpeed = 140;
+    }
+    if (score == 90) {
+        gameSpeed = 120;
+    }
+
+    
+    for (int i = 0; i < activeNotes; i++) {
+
+        if (notes[i].delay > 0) {
+            notes[i].delay--;
+            continue;
+        }
+
+        notes[i].y++;
+
+        if (notes[i].y > HIT_ZONE) {
+            lives--;
+            notes[i].y = 1;
+            notes[i].x = randomX();
+            notes[i].delay = 15;
+
+            if (lives <= 0)
+                gameOver = true;
+        }
+    }
+
+    if (score >= 100)
+        gameOver = true;
+}
+
+
+void showGameOverMessage(int score) {
+    if (score <= 80) {
+        mvprintw(HEIGHT / 2 + 3, WIDTH / 2 - 5, "Coba lagi");
+    }
+    else if (score == 90) {
+        mvprintw(HEIGHT / 2 + 3, WIDTH / 2 - 7, "Sedikit lagi");
+    }
+    else if (score == 100) {
+        mvprintw(HEIGHT / 2 + 3, WIDTH / 2 - 9, "Yeyy kamu hebat");
+    }
+}
+
+
+int main() {
+
+    openingScreen();
+
+    initscr();
+    noecho();
+    curs_set(0);
+    nodelay(stdscr, TRUE);
+
+    initGame();
+
+    while (!gameOver) {
+        draw();
+        input();
+        logic();
+        Sleep(gameSpeed);
+    }
+
+    clear();
+    mvprintw(HEIGHT / 2, WIDTH / 2 - 5, "GAME OVER");
+    mvprintw(HEIGHT / 2 + 1, WIDTH / 2 - 8, "Final Score: %d", score);
+
+   
+    showGameOverMessage(score);
+
+    refresh();
+
+    nodelay(stdscr, FALSE);
+    getch();
+    endwin();
+    return 0;
+}
