@@ -1,3 +1,33 @@
+// nabila
+#include <iostream>
+#include <curses.h>
+#include <cstdlib>
+#include <ctime>
+#include <windows.h>
+
+using namespace std;
+
+const int WIDTH = 40;
+const int HEIGHT = 20;
+const int HIT_ZONE = HEIGHT - 3;
+const int MAX_NOTES = 4;
+
+
+struct Note {
+    int x;
+    int y;
+    int delay;
+};
+
+
+Note notes[MAX_NOTES];
+int activeNotes;
+
+int score;
+int lives;
+bool gameOver;
+bool canHit = true;
+int gameSpeed = 200;
 
 // Julia 
 void openingScreen() {
